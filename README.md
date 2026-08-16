@@ -1,14 +1,16 @@
 # ilspy-cli
 
-Agent-friendly .NET decompilation CLI using ILSpy (ICSharpCode.Decompiler).
+> **Experimental.** The CLI and output schema may change while the command surface is still being developed.
 
-## Why?
+A Rust CLI for .NET decompilation using ILSpy (`ICSharpCode.Decompiler`), with method-level queries and structured JSON output.
 
-- **Ghidra produces poor output for .NET** — ILSpy gives clean C# source
-- **Single-method decompilation** — `ilspycmd` can't do this
-- **Structured JSON output** — no text parsing needed for agents
-- **In-process execution** — no subprocess overhead
-- **.NET detection** — classify .NET vs native without loading the runtime
+## Why this exists
+
+- **ILSpy decompilation**: produce C# source for managed assemblies
+- **Single-method decompilation**: query one method without decompiling an entire assembly
+- **Structured JSON output**: consume results without parsing terminal text
+- **In-process execution**: host the .NET bridge without a separate decompiler subprocess
+- **.NET detection**: classify managed and native binaries without loading the target runtime
 
 ## Requirements
 
@@ -41,7 +43,7 @@ ilspy list methods MyLib.dll --type MyNamespace.MyClass
 # Decompile
 ilspy decompile MyLib.dll                                    # Full assembly
 ilspy decompile MyLib.dll --type MyNamespace.MyClass         # Single type
-ilspy decompile MyLib.dll --type MyNamespace.MyClass --method DoWork  # Single method!
+ilspy decompile MyLib.dll --type MyNamespace.MyClass --method DoWork  # Single method
 
 # Search decompiled source
 ilspy search MyLib.dll "ConnectionString"
@@ -53,14 +55,14 @@ ilspy info MyLib.dll
 ilspy doctor
 ```
 
-## Output Formats
+## Output formats
 
 | Flag | Format | Best for |
 |------|--------|----------|
-| (default) | Table/Compact | Humans and agents in TTY |
+| (default) | Table/Compact | Interactive terminal use |
 | `--json` | JSON (minified) | Piping to tools |
 | `--pretty` | JSON (indented) | Reading JSON |
-| `--compact` | One line per item | Agent parsing |
+| `--compact` | One line per item | Line-oriented processing |
 
 ## Architecture
 
